@@ -1,12 +1,9 @@
 #include "search_engine.h"
 #include "crawler.h"
-#include "inverted_index.h"
-#include "trie.h"
 #include <iostream>
 #include <fstream>
 #include <vector>
 #include <string>
-#include <cstring>
 
 using namespace SearchEngine;
 
@@ -42,7 +39,6 @@ std::vector<std::string> readUrlsFromFile(const std::string& filename) {
     
     std::string line;
     while (std::getline(file, line)) {
-        // Skip empty lines and comments
         if (!line.empty() && line[0] != '#') {
             urls.push_back(line);
         }
@@ -69,7 +65,6 @@ int main(int argc, char* argv[]) {
         std::string urlsFile = argv[2];
         CrawlOptions options;
         
-        // Parse options
         for (int i = 3; i < argc; i += 2) {
             if (i + 1 >= argc) break;
             
@@ -82,7 +77,6 @@ int main(int argc, char* argv[]) {
             }
         }
         
-        // Read URLs
         std::vector<std::string> urls = readUrlsFromFile(urlsFile);
         if (urls.empty()) {
             std::cerr << "Error: No URLs found in " << urlsFile << std::endl;
@@ -91,14 +85,11 @@ int main(int argc, char* argv[]) {
         
         std::cout << "=== Educational Search Engine - Crawl Mode ===\n" << std::endl;
         
-        // Create search engine and crawler
         SearchEngineCore engine;
         Crawler crawler(engine.getIndex(), engine.getTrie(), options);
         
-        // Start crawling
         crawler.crawl(urls);
         
-        // Save index
         std::string indexFile = "index.dat";
         engine.saveIndex(indexFile);
         
@@ -116,7 +107,6 @@ int main(int argc, char* argv[]) {
         std::string query = argv[2];
         int k = 10;
         
-        // Parse options
         for (int i = 3; i < argc; i += 2) {
             if (i + 1 >= argc) break;
             
@@ -127,7 +117,6 @@ int main(int argc, char* argv[]) {
         
         std::cout << "=== Educational Search Engine - Search Mode ===\n" << std::endl;
         
-        // Load index
         SearchEngineCore engine;
         if (!engine.loadIndex("index.dat")) {
             std::cerr << "Error: Could not load index. Run crawl mode first.\n";
@@ -136,7 +125,6 @@ int main(int argc, char* argv[]) {
         
         std::cout << "Query: \"" << query << "\"\n" << std::endl;
         
-        // Perform search
         auto results = engine.search(query, k);
         
         if (results.empty()) {
@@ -161,7 +149,6 @@ int main(int argc, char* argv[]) {
         std::string prefix = argv[2];
         int k = 5;
         
-        // Parse options
         for (int i = 3; i < argc; i += 2) {
             if (i + 1 >= argc) break;
             
@@ -172,7 +159,6 @@ int main(int argc, char* argv[]) {
         
         std::cout << "=== Educational Search Engine - Autocomplete ===\n" << std::endl;
         
-        // Load index
         SearchEngineCore engine;
         if (!engine.loadIndex("index.dat")) {
             std::cerr << "Error: Could not load index. Run crawl mode first.\n";
@@ -181,7 +167,6 @@ int main(int argc, char* argv[]) {
         
         std::cout << "Prefix: \"" << prefix << "\"\n" << std::endl;
         
-        // Get suggestions
         auto suggestions = engine.autocomplete(prefix, k);
         
         if (suggestions.empty()) {

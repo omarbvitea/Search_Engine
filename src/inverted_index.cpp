@@ -66,11 +66,9 @@ void InvertedIndex::save_to_disk(const std::string& filename) const {
         return;
     }
     
-    // Write number of documents
     int numDocs = documents_.size();
     out.write(reinterpret_cast<const char*>(&numDocs), sizeof(numDocs));
     
-    // Write document metadata
     for (const auto& [docID, info] : documents_) {
         out.write(reinterpret_cast<const char*>(&docID), sizeof(docID));
         
@@ -81,11 +79,9 @@ void InvertedIndex::save_to_disk(const std::string& filename) const {
         out.write(reinterpret_cast<const char*>(&info.totalTerms), sizeof(info.totalTerms));
     }
     
-    // Write number of terms
     int numTerms = index_.size();
     out.write(reinterpret_cast<const char*>(&numTerms), sizeof(numTerms));
     
-    // Write inverted index
     for (const auto& [term, postings] : index_) {
         int termLen = term.length();
         out.write(reinterpret_cast<const char*>(&termLen), sizeof(termLen));
@@ -116,11 +112,9 @@ void InvertedIndex::load_from_disk(const std::string& filename) {
     index_.clear();
     documents_.clear();
     
-    // Read number of documents
     int numDocs;
     in.read(reinterpret_cast<char*>(&numDocs), sizeof(numDocs));
     
-    // Read document metadata
     for (int i = 0; i < numDocs; ++i) {
         int docID;
         in.read(reinterpret_cast<char*>(&docID), sizeof(docID));
@@ -137,11 +131,9 @@ void InvertedIndex::load_from_disk(const std::string& filename) {
         documents_[docID] = {url, totalTerms};
     }
     
-    // Read number of terms
     int numTerms;
     in.read(reinterpret_cast<char*>(&numTerms), sizeof(numTerms));
     
-    // Read inverted index
     for (int i = 0; i < numTerms; ++i) {
         int termLen;
         in.read(reinterpret_cast<char*>(&termLen), sizeof(termLen));
@@ -178,4 +170,4 @@ std::vector<std::string> InvertedIndex::get_all_terms() const {
     return terms;
 }
 
-} // namespace SearchEngine
+}

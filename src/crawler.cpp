@@ -14,19 +14,16 @@ Crawler::Crawler(InvertedIndex& index, Trie& trie, const CrawlOptions& options)
     : index_(index), trie_(trie), options_(options), pagesCrawled_(0), nextDocID_(0) {}
 
 void Crawler::crawl(const std::vector<std::string>& seedUrls) {
-    // Initialize queue with seed URLs
     addUrls(seedUrls, 0);
     
     std::cout << "Starting crawl with " << seedUrls.size() << " seed URLs" << std::endl;
     std::cout << "Max depth: " << options_.maxDepth << ", Max pages: " << options_.maxPages << std::endl;
     
-    // Create worker threads
     std::vector<std::thread> workers;
     for (int i = 0; i < options_.numThreads; ++i) {
         workers.emplace_back(&Crawler::crawlWorker, this);
     }
     
-    // Wait for all workers to complete
     for (auto& worker : workers) {
         worker.join();
     }
@@ -40,7 +37,7 @@ void Crawler::crawlWorker() {
         int depth;
         
         if (!getNextUrl(url, depth)) {
-            break; // No more URLs to process
+            break;
         }
         
         if (depth > options_.maxDepth) {
@@ -52,22 +49,18 @@ void Crawler::crawlWorker() {
         }
         
         try {
-            // Fetch and parse page
             CrawledPage page = fetchPage(url);
             
-            // Index the page
             int docID = nextDocID_++;
             indexPage(page, docID);
             pagesCrawled_++;
             
             std::cout << "[" << pagesCrawled_ << "/" << options_.maxPages << "] Crawled: " << url << std::endl;
             
-            // Add links to queue if not at max depth
             if (depth < options_.maxDepth) {
                 addUrls(page.links, depth + 1);
             }
             
-            // Small delay to avoid overwhelming resources
             std::this_thread::sleep_for(std::chrono::milliseconds(10));
             
         } catch (const std::exception& e) {
@@ -81,7 +74,6 @@ CrawledPage Crawler::fetchPage(const std::string& url) {
     page.url = url;
     
     if (isFileUrl(url)) {
-        // Read local file
         std::string filePath = urlToFilePath(url);
         std::ifstream file(filePath);
         
@@ -93,13 +85,10 @@ CrawledPage Crawler::fetchPage(const std::string& url) {
         buffer << file.rdbuf();
         std::string html = buffer.str();
         
-        // Extract text and links
         page.content = removeHtmlTags(html);
         page.links = extractLinks(html, url);
         
     } else {
-        // For HTTP(S) URLs, we would use libcurl here
-        // For now, throw an error or skip
         throw std::runtime_error("HTTP(S) crawling not implemented (libcurl required)");
     }
     
@@ -107,22 +96,18 @@ CrawledPage Crawler::fetchPage(const std::string& url) {
 }
 
 void Crawler::indexPage(const CrawledPage& page, int docID) {
-    // Tokenize the content
     std::vector<std::string> tokens = tokenize(page.content);
     
-    // Add terms to inverted index
     std::unordered_map<std::string, int> termFrequency;
     for (const std::string& term : tokens) {
-        if (term.length() >= 2) { // Skip very short terms
+        if (term.length() >= 2) {
             index_.add_term(term, docID);
             termFrequency[term]++;
         }
     }
     
-    // Finalize document
     index_.finalize_document(docID, page.url, tokens.size());
     
-    // Add terms to trie
     for (const auto& [term, freq] : termFrequency) {
         trie_.insert(term, freq);
     }
@@ -163,4 +148,4 @@ void Crawler::addUrls(const std::vector<std::string>& urls, int depth) {
     }
 }
 
-} // namespace SearchEngine
+}

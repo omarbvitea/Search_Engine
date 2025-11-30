@@ -42,7 +42,6 @@ std::string removeHtmlTags(const std::string& html) {
     for (size_t i = 0; i < html.length(); ++i) {
         if (html[i] == '<') {
             inTag = true;
-            // Check for script or style tags
             if (i + 7 < html.length() && html.substr(i, 7) == "<script") {
                 inScript = true;
             } else if (i + 6 < html.length() && html.substr(i, 6) == "<style") {
@@ -59,7 +58,6 @@ std::string removeHtmlTags(const std::string& html) {
         }
     }
     
-    // Decode basic HTML entities
     std::string result;
     for (size_t i = 0; i < text.length(); ++i) {
         if (text[i] == '&') {
@@ -97,9 +95,7 @@ std::vector<std::string> extractLinks(const std::string& html, const std::string
         std::smatch match = *i;
         std::string link = match[1].str();
         
-        // Handle relative URLs (basic implementation)
         if (!link.empty() && link[0] == '/') {
-            // Extract base from baseUrl
             size_t pos = baseUrl.find("://");
             if (pos != std::string::npos) {
                 size_t slashPos = baseUrl.find('/', pos + 3);
@@ -110,7 +106,6 @@ std::vector<std::string> extractLinks(const std::string& html, const std::string
                 }
             }
         } else if (link.find("://") == std::string::npos && !link.empty() && link[0] != '#') {
-            // Relative path
             size_t lastSlash = baseUrl.rfind('/');
             if (lastSlash != std::string::npos) {
                 link = baseUrl.substr(0, lastSlash + 1) + link;
@@ -136,13 +131,11 @@ bool isValidUrl(const std::string& url) {
 std::string normalizeUrl(const std::string& url) {
     std::string normalized = url;
     
-    // Remove fragment
     size_t hashPos = normalized.find('#');
     if (hashPos != std::string::npos) {
         normalized = normalized.substr(0, hashPos);
     }
     
-    // Remove trailing slash
     if (!normalized.empty() && normalized.back() == '/') {
         normalized.pop_back();
     }
@@ -156,9 +149,9 @@ bool isFileUrl(const std::string& url) {
 
 std::string urlToFilePath(const std::string& url) {
     if (url.find("file://") == 0) {
-        return url.substr(7); // Remove "file://"
+        return url.substr(7);
     }
     return url;
 }
 
-} // namespace SearchEngine
+}

@@ -23,7 +23,6 @@ void Trie::insert(const std::string& term, int frequency) {
 std::vector<std::pair<std::string, int>> Trie::autocomplete(const std::string& prefix, int k) const {
     std::vector<std::pair<std::string, int>> suggestions;
     
-    // Navigate to prefix node
     TrieNode* current = root_.get();
     for (char c : prefix) {
         if (current->children.find(c) == current->children.end()) {
@@ -32,10 +31,8 @@ std::vector<std::pair<std::string, int>> Trie::autocomplete(const std::string& p
         current = current->children[c].get();
     }
     
-    // Collect all words with this prefix
     collectSuggestions(current, prefix, suggestions);
     
-    // Sort by frequency (descending) and return top k
     std::sort(suggestions.begin(), suggestions.end(),
               [](const auto& a, const auto& b) { return a.second > b.second; });
     
@@ -70,4 +67,4 @@ void Trie::collectSuggestions(TrieNode* node, const std::string& prefix,
     }
 }
 
-} // namespace SearchEngine
+}
