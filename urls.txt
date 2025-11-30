@@ -1,0 +1,8 @@
+# Test URLs for Educational Search Engine
+# Each line should contain a file:// URL pointing to an HTML document
+
+file:///Users/omarvite/Documents/UNI/Algoritmos/search_engine/test_data/doc1.html
+file:///Users/omarvite/Documents/UNI/Algoritmos/search_engine/test_data/doc2.html
+file:///Users/omarvite/Documents/UNI/Algoritmos/search_engine/test_data/doc3.html
+file:///Users/omarvite/Documents/UNI/Algoritmos/search_engine/test_data/doc4.html
+file:///Users/omarvite/Documents/UNI/Algoritmos/search_engine/test_data/doc5.html
